@@ -105,6 +105,24 @@ for(const file of [root+'/index.html',root+'/preview-v2/index.html']){
   const json=life({seed:246810,name:'規則25相容',home:'pingtung',wc:'middle',sex:'m',aim:'balanced',mode:'easy',route:'dual',v:25,entry},'startGame(cfg,[]);for(let i=0;i<9000&&G.prompt.kind!=="end";i++){const id=String(ffPick(G.prompt));G.choices.push(id);G.prompt=G.gen.next(id).value;}JSON.stringify({S,p:G.prompt,choices:G.choices})');
   assert.equal(crypto.createHash('sha256').update(json).digest('hex'),V25[entry]);
  });
+ // Recorded from the rule 34 game before rule 35 existed: the shorter meets must not touch these lives.
+ const V34={"youth":"0367238a3807e57f828a7b09c610fac45a7ecc8e6be3b5e1b39033461523a2f9","practice":"c3a50d9dda0b3feeeec43b439b49cd394a12b2a057636717179db63075f7f864","adult":"2038d0ab7cbcadeab4004aa8ec684aa9a90f7a7aac879d6f190737fdf427e436","mature":"5fd9e4ce33c679d0acdc86c293a9aeafcb3a20573862953b259c49354bf134dc"};
+ for(const entry of Object.keys(V34))test(file+' rule 34 '+entry+' life stays byte-for-byte identical',()=>{
+  const json=life({seed:246810,name:'規則34相容',home:'pingtung',wc:'middle',sex:'m',aim:'balanced',mode:'easy',route:'dual',v:34,entry},'startGame(cfg,[]);for(let i=0;i<9000&&G.prompt.kind!=="end";i++){const id=String(ffPick(G.prompt));G.choices.push(id);G.prompt=G.gen.next(id).value;}JSON.stringify({S,p:G.prompt,choices:G.choices})');
+  assert.equal(crypto.createHash('sha256').update(json).digest('hex'),V34[entry]);
+ });
+ test(file+' rule 35 hands the rest of a meet to auto, carries 型 verdicts forward and replays exactly',()=>{
+  const r=JSON.parse(life({seed:3535,name:'規則35',home:'pingtung',wc:'middle',sex:'m',aim:'champion',mode:'easy',route:'dual',v:35,entry:'youth'},
+   `startGame(cfg,[]);let rest=0,same=0,verd=0,after=0,last='',leak=0;
+    for(let i=0;i<60000&&G.prompt.kind!=='end';i++){const p=G.prompt,has=x=>p.opts.some(o=>o.id===x);let id=String(ffPick(p));const key=(p.info&&p.info.meet)?p.info.meet.y+p.info.meet.id:'';
+     if(p.kind==='battle'&&key&&key===last)after++;
+     if(/class="kverd"/.test(p.body||''))verd++;if(p.title==='比賽方式')id='go';if(p.title==='今年出賽的項目')id='both';
+     if(has('same')){id='same';same++;}
+     if(has('handover')&&(p.kind==='battle'||S.age%2)){id='handover';rest++;if(p.kind==='battle')last=key;}
+     G.choices.push(id);G.prompt=G.gen.next(id).value;if(!S.curT&&(S.flags.restQ||S.flags.restOK))leak++;}
+    const a=JSON.stringify(S),end=G.prompt.kind==='end';startGame(cfg,G.choices.slice());JSON.stringify({end,rest,same,verd,after,leak,replay:JSON.stringify(S)===a})`));
+  assert.ok(r.end&&r.replay,'life ends and replays');assert.ok(r.rest>5&&r.same>3&&r.verd>3,JSON.stringify(r));assert.equal(r.after,0,'no more bout screens once the meet is handed over');assert.equal(r.leak,0);
+ });
  // Recorded from the rule 33 game before rule 34 existed: the new opponent strengths must not touch these lives.
  const V33={"youth":"0467b3448e4363acaa17d6717c8c12eba6db574a9a4145265991c02c48c125f1","practice":"1f347f1602ade5ce6df2df331bb92bf04bec1de8a050187a9f35a510cebb2e19","adult":"d59e28d7e86ab236df924eee25c7c2977132db34b680daa1b438ea2f4f95c039","mature":"64e4cb1f8c9ffa41a380131674d99939239751af7bf33f39a0b393d445d052ae"};
  for(const entry of Object.keys(V33))test(file+' rule 33 '+entry+' life stays byte-for-byte identical',()=>{
