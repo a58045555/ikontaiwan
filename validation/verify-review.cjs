@@ -105,6 +105,18 @@ for(const file of [root+'/index.html',root+'/preview-v2/index.html']){
   const json=life({seed:246810,name:'規則25相容',home:'pingtung',wc:'middle',sex:'m',aim:'balanced',mode:'easy',route:'dual',v:25,entry},'startGame(cfg,[]);for(let i=0;i<9000&&G.prompt.kind!=="end";i++){const id=String(ffPick(G.prompt));G.choices.push(id);G.prompt=G.gen.next(id).value;}JSON.stringify({S,p:G.prompt,choices:G.choices})');
   assert.equal(crypto.createHash('sha256').update(json).digest('hex'),V25[entry]);
  });
+ // Recorded from the rule 33 game before rule 34 existed: the new opponent strengths must not touch these lives.
+ const V33={"youth":"0467b3448e4363acaa17d6717c8c12eba6db574a9a4145265991c02c48c125f1","practice":"1f347f1602ade5ce6df2df331bb92bf04bec1de8a050187a9f35a510cebb2e19","adult":"d59e28d7e86ab236df924eee25c7c2977132db34b680daa1b438ea2f4f95c039","mature":"64e4cb1f8c9ffa41a380131674d99939239751af7bf33f39a0b393d445d052ae"};
+ for(const entry of Object.keys(V33))test(file+' rule 33 '+entry+' life stays byte-for-byte identical',()=>{
+  const json=life({seed:246810,name:'規則33相容',home:'pingtung',wc:'middle',sex:'m',aim:'balanced',mode:'easy',route:'dual',v:33,entry},'startGame(cfg,[]);for(let i=0;i<9000&&G.prompt.kind!=="end";i++){const id=String(ffPick(G.prompt));G.choices.push(id);G.prompt=G.gen.next(id).value;}JSON.stringify({S,p:G.prompt,choices:G.choices})');
+  assert.equal(crypto.createHash('sha256').update(json).digest('hex'),V33[entry]);
+ });
+ test(file+' rule 34 shifts 組手 opponents up and Japanese 型 opponents down, only for new lives',()=>{
+  const r=JSON.parse(life({seed:3434,name:'規則34',home:'pingtung',wc:'middle',sex:'m',aim:'champion',mode:'easy',route:'dual',v:34,entry:'youth'},
+   `startGame(cfg,[]);S.r=()=>.5;const str=(v,id)=>{S.setup.v=v;return makeOpp(TOURN.find(t=>t.id===id),1).str;};
+    JSON.stringify({d:['twj','tw','intl','jpw','jp','world'].map(id=>+(str(34,id)-str(33,id)).toFixed(3)),k:BAL_KATA})`));
+  assert.deepEqual(r.d,[0,4,9,18,17,16]);assert.ok(Object.values(r.k).every(x=>x<0));
+ });
  // Recorded from the rule 32 game before rule 33 existed: rule 32 lives keep same-year 全日本 after 全台.
  const V32={"youth": "d914d82de87fc78ad3effbd2687dba11925b73d64fc62727ba8f9f78cca01181", "practice": "9ae89b8438f336081faf1f91852e308224053db18572df057b05635c7bd3bec7", "adult": "92e63ed7ff3754f658d7a90a2acb79f389a3876943d085835e9fab2cd0a1cfb1", "mature": "5b4372f6bcdb6f9d04bd249a89069d9569ff4a0ce31bf9363ae6e8074b744fcd"};
  for(const entry of Object.keys(V32))test(file+' rule 32 '+entry+' life stays byte-for-byte identical',()=>{
