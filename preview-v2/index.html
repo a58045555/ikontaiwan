@@ -27,7 +27,7 @@
 <div role="note" style="max-width:480px;margin:auto;padding:10px 16px;background:#ffe14a;color:#26223b;font:700 13px/1.6 sans-serif;box-sizing:border-box">手機測試版 v2.7・進度與正式版分開保存。<a style="color:#26223b;text-decoration:underline" href="https://ikontaiwan.vercel.app/" target="_blank" rel="noopener">開啟原版</a></div>
 <meta charset="utf-8">
 <meta name="robots" content="noai, noimageai">
-<title>極真人生 v2.7 手機測試版</title>
+<title>極真人生 v2.8 手機測試版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Press+Start+2P&display=swap" media="print" onload="this.media='all'">
@@ -160,7 +160,7 @@ button:focus-visible,input:focus-visible,label:focus-within,summary:focus-visibl
 }
 .atbx.one{overflow:hidden}.atbx.one .ord{flex-shrink:0}.atbx.one .ord i{padding:0 3px;font-size:10px}.atbx.one .trk{min-width:40px}
 .tbcap{margin:2px 4px 0;font-size:12.5px;font-weight:700;color:#f3ecdc;line-height:1.45}.tbcap b{color:#ffe14a}.tbcap small{display:block;font-size:10.5px;font-weight:500;opacity:.8}
-.moves .opt.mvgood{box-shadow:inset 0 0 0 3px #2f9a4a}.moves .opt.mvbad{box-shadow:inset 0 0 0 3px #b9b2a2}.moves .opt.mvbad .l{color:#7d7666}.moves .opt{position:relative}.moves .opt .cnr{position:absolute;top:0;right:0;font-style:normal;font-size:10px;font-weight:800;line-height:1.5;padding:0 5px;color:#fff;background:#e3aa45}.moves .opt .cnr.good{background:#2f9a4a}.moves .opt .cnr.bad{background:#9a927f}
+.moves .opt.mvgood{box-shadow:inset 0 0 0 3px #2f9a4a}.moves .opt.mvbad{box-shadow:inset 0 0 0 3px #b9b2a2}.moves .opt.mvbad .l{color:#7d7666}.moves .opt{position:relative}.moves .opt .cnr{position:absolute;top:0;right:0;font-style:normal;font-size:10px;font-weight:800;line-height:1.5;padding:0 5px;color:#fff;background:#e3aa45}.moves .opt:has(.cnr) .l{padding-right:20px}.moves .opt .mvlv{margin-left:3px;padding:0 3px;font-size:10px}.moves .opt .cnr.good{background:#2f9a4a}.moves .opt .cnr.bad{background:#9a927f}
 .favst{font-style:normal;color:#e3aa45;margin-right:3px;text-shadow:0 1px 0 #26223b}
 .mvlegend{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin:0 4px;font-size:11px;color:#f3ecdc;opacity:.9}.mvlegend .lg{display:inline-block;padding:0 4px;font-weight:800;border:2px solid;color:#f3ecdc}.mvlegend .lg.good{border-color:#3fbf63}.mvlegend .lg.bad{border-color:#b9b2a2}
 .meetday .mdhead{text-align:center;padding:10px 6px 4px}.meetday .mdhead small{font-size:12px;color:var(--muted);letter-spacing:.12em}.meetday .mdhead h2{font-size:26px;margin:6px 0}.meetday .mdhead p{margin:4px 0;font-size:14px;line-height:1.6}.meetday .mddesc{color:var(--muted)}.meetday .mdfoe{margin-top:10px!important;padding:6px;background:var(--paper2);font-size:13px}
@@ -802,7 +802,7 @@ footer .copy{font-size:11px;opacity:.75}.dnote{margin:4px 0 14px;border:2px dash
 
   <section id="end" class="px card end" hidden></section>
 
-  <footer>以極真空手道中村道場台灣支部為藍本的非官方作品<br>道場數值、人物與事件皆為虛構<br><span class="ver">v2.7 測試版・2026.10.20</span><br><span class="copy">© 2026 極真人生　製作：永山下智久他摳　版權所有，未經同意請勿轉載、複製或用於 AI 訓練。</span></footer>
+  <footer>以極真空手道中村道場台灣支部為藍本的非官方作品<br>道場數值、人物與事件皆為虛構<br><span class="ver">v2.8 測試版・2026.12.29</span><br><span class="copy">© 2026 極真人生　製作：永山下智久他摳　版權所有，未經同意請勿轉載、複製或用於 AI 訓練。</span></footer>
 </div>
 
 <style>
@@ -1109,7 +1109,7 @@ function moveset(){
 }
 
 
-const GAME_VERSION=35;
+const GAME_VERSION=36;
 const modernRules=()=>!!(S&&Number(S.setup.v)>=20);
 const AIM_NAMES={balanced:'探索自己的極真人生',champion:'挑戰競技冠軍',teacher:'成為能帶人的老師',dojo:'經營自己的道場',uchi:'走上內弟子之路',life:'讓修行陪伴日常'};
 function exactPartP(sc,need){return clamp((sc+8.5-need)/16,0,1);}
@@ -1287,7 +1287,13 @@ function* baseGrowthSeason(auto){
  const lastJoin=Math.max(...S.disciples.map(p=>p.joined||S.year)),canRecruit=active.length<3&&S.disciples.length<6&&S.year>lastJoin;
  const recommend=canRecruit&&['teacher','dojo'].includes(S.setup.aim)&&S.year-lastJoin>=2;
  let choice=recommend?'recruit':'team';
- if(!auto&&!S.flags.ff){const options=[{id:'team',label:'一起打穩基本功',sub:'全體穩定成長',rec:!recommend},...active.map(p=>({id:'focus:'+p.id,label:'今年重點陪伴'+p.n,sub:discipleStatus(p)+' · '+(PUPT[p.pt]||PUPT.grind).n}))];if(canRecruit)options.push({id:'recruit',label:'再收一位弟子',sub:'目前 '+active.length+' / 3 位 · 新弟子有不同個性與專長',rec:recommend});options.push({id:'self',label:'讓大家自主練習',sub:'較慢成長，留一些時間給自己'});choice=yield P('弟子們的這一年',pupilRosterHTML()+'今年想怎麼分配指導的時間？',options);}
+ if(!auto&&!S.flags.ff){const options=[{id:'team',label:'一起打穩基本功',sub:'全體穩定成長',rec:!recommend},...active.map(p=>({id:'focus:'+p.id,label:'今年重點陪伴'+p.n,sub:discipleStatus(p)+' · '+(PUPT[p.pt]||PUPT.grind).n}))];if(canRecruit)options.push({id:'recruit',label:'再收一位弟子',sub:'目前 '+active.length+' / 3 位 · 新弟子有不同個性與專長',rec:recommend});options.push({id:'self',label:'讓大家自主練習',sub:'較慢成長，留一些時間給自己'});
+  const K=S.flags.pupKeep,sig=active.map(p=>[p.id,p.b?1:0,p.tw?1:0,p.jp?1:0].join(':')).join('|')+(canRecruit?'+':'')+(recommend?'!':''),prev=keepRules()&&K&&options.find(o=>o.id===K.c);
+  if(prev&&K.on&&K.sig===sig&&K.n<KEEP_MAX){K.n++;choice=K.c;say(`<span class="lbl">弟子們的這一年</span>照去年的安排：${prev.label}。`);}
+  else{
+   if(prev){const rec=prev.rec;if(rec)prev.rec=false;options.unshift({id:'keep',label:'照去年的安排：'+prev.label,sub:'弟子有變化才會再問，最多自動沿用 '+KEEP_MAX+' 年',rec});}
+   choice=yield P('弟子們的這一年',pupilRosterHTML()+'今年想怎麼分配指導的時間？',options);const on=choice==='keep';if(on)choice=K.c;
+   if(keepRules())S.flags.pupKeep=choice==='recruit'?null:{c:choice,sig,on,n:0};}}
  if(choice==='recruit'){recruitDisciple();active=activeDisciples();}const focus=active.find(p=>'focus:'+p.id===choice);const original=S.pupil;
  try{
   for(const p of active){if(growthRules())rememberLesson(p,p===focus?'focused':choice==='recruit'||choice.startsWith('focus:')?'team':choice);S.pupil=p;const start=S.log.length,black=!!p.b;
@@ -1442,6 +1448,9 @@ function twOnceRules(){return !!S&&Number(S.setup.v)>=33;}
 function balanceRules(){return !!S&&Number(S.setup.v)>=34;}
 // Rule 35: fewer meet screens. S.flags.restOK marks rounds with more to come, S.flags.restQ sends the rest of the event to auto.
 function shortRules(){return !!S&&Number(S.setup.v)>=35;}
+// Rule 36: an easier first exam, and yearly questions that can stay on last year's answer until something changes (at most KEEP_MAX years).
+function keepRules(){return !!S&&Number(S.setup.v)>=36;}
+const KEEP_MAX=3;
 const BAL_KUMITE={tw:4,intl:9,jpw:18,jp:17,world:16},BAL_KATA={intl:-9,jpk:-10,jp:-9,world:-10};
 // Rule 29: passive skills learned through training or a mentor event.
 const PSV={
@@ -1937,7 +1946,7 @@ function moveOpts(me,foe){
   const o=me.moves.map(k=>{const m=favMove(k);const em=(EFF[foe.type]||{})[m.cat]||1;
     const tag=(m.lv?`<span class="tg mvlv">Lv${m.lv}</span>`:'');const cls=(m.fav?'mvfav':'')+(m.rest||m.guard?'':em>1?' mvgood':em<1?' mvbad':'');
     const ki=m.ki?`<span class="kic">${'<i></i>'.repeat(m.ki)}</span>`:'<span class="kic free">免氣</span>';
-    const cn=[m.fav?'得意':'',m.rest||m.guard?'':em>1?'拔群':em<1?'不佳':''].filter(Boolean).join('・');
+    const cn=(m.rest||m.guard?'':em>1?'拔群':em<1?'不佳':'')||(m.fav?'得意':'');
     return {id:k,cls,label:`${cn?`<em class="cnr${em>1&&!m.rest&&!m.guard?' good':em<1&&!m.rest&&!m.guard?' bad':' fav'}">${cn}</em>`:''}${m.fav?'<i class="favst" aria-label="得意技">★</i>':''}${m.n}${tag}`,sub:m.rest?`${ki} 回 3 氣＋少量體力`:m.guard?`${ki} 擋下攻擊再反擊`:`${ki} ${m.cat}・威${m.pw}${m.hits?'×2':''}・命${m.acc}`,disabled:m.ki>me.ki};});
   {const hk=HS_KEY[S.style];if(hk&&S.rank>=6&&!me.spUsed){const m=MOVES[hk];const g=Math.min(SG_MAX,me.sg||0),ok=g>=SG_MAX;o.unshift({id:hk,label:`🔥 ${m.n}`,sub:ok?`必殺條滿了！一場一次・威${m.pw}${m.hits?'×'+m.hits:''}`:`必殺條 ${'■'.repeat(g)}${'□'.repeat(SG_MAX-g)}（出手、被打都會累積）`,disabled:!ok,wide:1,cls:'hsbtn'});}}
   if(shortRules()&&S.curT&&S.flags.restOK)o.push({id:'auto',label:'交給本能',sub:'自動打完這一場'},{id:'handover',label:'後面全部交給本能',sub:'直接看這次組手的名次'});
@@ -2273,7 +2282,7 @@ function* seminar(T){
 
 /* ===== 升級審查 ===== */
 function examInfo(n){
-  const need=[0,18,24,30,35,41,49,57,64,72,76][n];
+  const need=[0,keepRules()?14:18,24,30,35,41,49,57,64,72,76][n];
   const gap=[0,2,2,2,4,4,4,8,12,16,20][n];
   const age=[0,0,0,0,0,0,17,20,24,30,36][n];
   const kumi=[0,0,0,0,0,0,10,20,30,0,0][n];
@@ -2820,7 +2829,14 @@ function* branchAffairs(mult){
   if((S.q===3||mult)&&S.money>=2)opts.push({id:'escort',label:'陪同台灣代表隊出國比賽',sub:'花費 2 萬 · 支部貢獻點 +4'});
   opts.push({id:'none',label:'這次先專心自己的事',sub:''});
   {const order=['merch2','merch','asia','goodwill','escort','abroad','none'];const has=id=>opts.some(o=>o.id===id)&&(id!=='asia'||S.fame>=45);const ri=order.find(has);opts.forEach(o=>o.rec=o.id===ri);}
-  const c=yield P('支部事務',`你為支部做的每一件事都會累積成貢獻點，不會隨時間減少。支部貢獻點 <b>${Math.round(S.hq)}</b>${(S.hq||0)<HQ_NEED?' / '+HQ_NEED:''}（${hqTier()}）${S.flags.shibucho?'（你已是支部長）':'。'+shibuchoGoal()+'，才有機會被任命為台灣支部長'}。`,opts);
+  const KC={abroad:6,goodwill:4,escort:2,none:0},K=S.flags.hqKeep,ids=opts.map(o=>o.id),prev=keepRules()&&K&&opts.find(o=>o.id===K.c);
+  const calm=prev&&K.on&&K.n<KEEP_MAX&&K.t===hqTier()&&ids.every(x=>K.ids.includes(x))&&S.money>=KC[K.c]+10;
+  let c;
+  if(calm){K.n++;c=K.c;say(`<span class="lbl">支部事務</span>照上次的安排：${prev.label}。`);}
+  else{
+  if(prev){const rec=prev.rec;if(rec)prev.rec=false;opts.unshift({id:'keep',label:'照上次的安排：'+prev.label,sub:(KC[K.c]?'每次花費 '+KC[K.c]+' 萬 · ':'')+'有新選項、升階或存款不夠才會再問，最多自動沿用 '+KEEP_MAX+' 次',rec});}
+  c=yield P('支部事務',`你為支部做的每一件事都會累積成貢獻點，不會隨時間減少。支部貢獻點 <b>${Math.round(S.hq)}</b>${(S.hq||0)<HQ_NEED?' / '+HQ_NEED:''}（${hqTier()}）${S.flags.shibucho?'（你已是支部長）':'。'+shibuchoGoal()+'，才有機會被任命為台灣支部長'}。`,opts);
+  const on=c==='keep';if(on)c=K.c;if(keepRules())S.flags.hqKeep=c in KC?{c,on,n:0,ids,t:hqTier()}:null;}
   const s0=snap();const h0=S.hq;
   if(c==='abroad'){S.money-=6;grow('tec',1.6);grow('spi',1.6);S.flags.seminars++;S.hq+=4;say('你在海外講習會上和各國師範交換心得。');}
   if(c==='goodwill'){S.money-=4;S.fame+=3;S.hq+=5;S.flags.hosted=1;if(r()<.5+S.fame/200){S.hq+=3;say('親善大賽辦得有聲有色，海外代表隊都說明年還要來。');}else say('親善大賽順利結束。');}
@@ -2829,7 +2845,7 @@ function* branchAffairs(mult){
   if(c==='escort'){S.money-=2;S.fame+=2;S.hq+=4;say('你陪著年輕的台灣代表隊出國，在場邊幫他們綁好每一條腰帶。');}
   if(c==='merch'){S.money-=5;S.flags.merch=1;S.hq+=2;say('支部的第一批周邊商品上架了，比賽會場的攤位前排起了隊。');log('推出支部周邊商品','gold');}
   if(c==='merch2'){S.money-=8;S.flags.merch=2;S.hq+=2;say('聯名護具和限定道着推出，海外分部也來詢問代理。');log('周邊商品加開新品線','gold');}
-  if(c==='none'){say('這陣子沒有處理支部事務。');return;}
+  if(c==='none'){if(!calm)say('這陣子沒有處理支部事務。');return;}
   if(c==='branch'){yield* openBranch();return;}
   if(mult&&S.hq>h0)S.hq=Math.min(HQ_NEED,h0+(S.hq-h0)*mult);
   say(`支部貢獻點 ${Math.round(h0)} → <b>${Math.round(S.hq)}</b> ${diff(s0)}`);
@@ -4451,7 +4467,7 @@ function baseGrowthValidate(setup,choices){
     !Array.isArray(choices)||choices.length>SAVE_MAX_CHOICES||choices.some(c=>typeof c!=='string'||!c.length||c.length>256))
     throw new Error('存檔內容不完整或不支援');
   if(Number(setup.v)>=20){
-    if(![20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].includes(setup.v)||setup.test||setup.t35)throw new Error('新版存檔含有不支援的測試設定');
+    if(![20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36].includes(setup.v)||setup.test||setup.t35)throw new Error('新版存檔含有不支援的測試設定');
     if(setup.aim&&!Object.hasOwn(AIM_NAMES,setup.aim))throw new Error('志向設定不正確');
     if(setup.daily){const fixed=challengeSetup(setup.daily,setup.name,setup.v);for(const k of Object.keys(fixed))if(setup[k]!==fixed[k])throw new Error('每日挑戰設定已變更');
       if(Object.keys(setup).some(k=>!Object.hasOwn(fixed,k)))throw new Error('每日挑戰包含額外設定');}

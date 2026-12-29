@@ -105,6 +105,25 @@ for(const file of [root+'/index.html',root+'/preview-v2/index.html']){
   const json=life({seed:246810,name:'規則25相容',home:'pingtung',wc:'middle',sex:'m',aim:'balanced',mode:'easy',route:'dual',v:25,entry},'startGame(cfg,[]);for(let i=0;i<9000&&G.prompt.kind!=="end";i++){const id=String(ffPick(G.prompt));G.choices.push(id);G.prompt=G.gen.next(id).value;}JSON.stringify({S,p:G.prompt,choices:G.choices})');
   assert.equal(crypto.createHash('sha256').update(json).digest('hex'),V25[entry]);
  });
+ // Recorded from the rule 35 game before rule 36 existed: easier first exam and kept arrangements must not touch these lives.
+ const V35={"youth":"d67e52333cb0ad7feac1661cfed6d384242eb2b0cb7cfb48ea74a55382ff0940","practice":"55d03f1a1c8338320741bb7082090cb0787d934b9c82511cd4642ecafeb71721","adult":"62bf0a8645eb73275c9d7efafdf7081dff94b587dd9d8e21e6c174f78615fc2b","mature":"d00e6bc5188e054cbf817813aa373ccc61392d896893845e8ea989725bf8e999"};
+ for(const entry of Object.keys(V35))test(file+' rule 35 '+entry+' life stays byte-for-byte identical',()=>{
+  const json=life({seed:246810,name:'規則35相容',home:'pingtung',wc:'middle',sex:'m',aim:'balanced',mode:'easy',route:'dual',v:35,entry},'startGame(cfg,[]);for(let i=0;i<9000&&G.prompt.kind!=="end";i++){const id=String(ffPick(G.prompt));G.choices.push(id);G.prompt=G.gen.next(id).value;}JSON.stringify({S,p:G.prompt,choices:G.choices})');
+  assert.equal(crypto.createHash('sha256').update(json).digest('hex'),V35[entry]);
+ });
+ test(file+' rule 36 eases the first exam only and keeps yearly arrangements for at most three years',()=>{
+  const r=JSON.parse(life({seed:500,name:'規則36',home:'pingtung',wc:'middle',sex:'m',aim:'champion',mode:'easy',route:'dual',v:36,entry:'youth'},
+   `startGame(cfg,[]);const need=[1,2,3].map(n=>{const b=examInfo(n).need;S.setup.v=35;const a=examInfo(n).need;S.setup.v=36;return [a,b];});
+    let keep=0,gap=0,maxGap=0,lastY=0,over=0,asked={};
+    for(let i=0;i<60000&&G.prompt.kind!=='end';i++){const p=G.prompt;let id=String(ffPick(p));const k=p.opts.find(o=>o.id==='keep');
+     if(p.title==='弟子們的這一年'){asked[p.title]=(asked[p.title]||0)+1;if(lastY){gap=S.year-lastY;maxGap=Math.max(maxGap,gap);}lastY=S.year;}
+     if(k){id='keep';keep++;}
+     for(const f of ['pupKeep','hqKeep'])if(S.flags[f]&&S.flags[f].n>KEEP_MAX)over++;
+     G.choices.push(id);G.prompt=G.gen.next(id).value;}
+    const a=JSON.stringify(S),end=G.prompt.kind==='end';startGame(cfg,G.choices.slice());JSON.stringify({need,end,keep,maxGap,over,replay:JSON.stringify(S)===a})`));
+  assert.deepEqual(r.need,[[18,14],[24,24],[30,30]]);assert.ok(r.end&&r.replay,'life ends and replays');
+  assert.ok(r.keep>2,JSON.stringify(r));assert.equal(r.over,0);assert.ok(r.maxGap>=2&&r.maxGap<=4,JSON.stringify(r));
+ });
  // Recorded from the rule 34 game before rule 35 existed: the shorter meets must not touch these lives.
  const V34={"youth":"0367238a3807e57f828a7b09c610fac45a7ecc8e6be3b5e1b39033461523a2f9","practice":"c3a50d9dda0b3feeeec43b439b49cd394a12b2a057636717179db63075f7f864","adult":"2038d0ab7cbcadeab4004aa8ec684aa9a90f7a7aac879d6f190737fdf427e436","mature":"5fd9e4ce33c679d0acdc86c293a9aeafcb3a20573862953b259c49354bf134dc"};
  for(const entry of Object.keys(V34))test(file+' rule 34 '+entry+' life stays byte-for-byte identical',()=>{
