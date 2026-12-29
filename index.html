@@ -163,6 +163,8 @@ button:focus-visible,input:focus-visible,label:focus-within,summary:focus-visibl
 .mvlegend{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;margin:0 4px;font-size:11px;color:#f3ecdc;opacity:.9}.mvlegend .lg{display:inline-block;padding:0 4px;font-weight:800;border:2px solid;color:#f3ecdc}.mvlegend .lg.good{border-color:#3fbf63}.mvlegend .lg.bad{border-color:#b9b2a2}
 .meetday .mdhead{text-align:center;padding:10px 6px 4px}.meetday .mdhead small{font-size:12px;color:var(--muted);letter-spacing:.12em}.meetday .mdhead h2{font-size:26px;margin:6px 0}.meetday .mdhead p{margin:4px 0;font-size:14px;line-height:1.6}.meetday .mddesc{color:var(--muted)}.meetday .mdfoe{margin-top:10px!important;padding:6px;background:var(--paper2);font-size:13px}
 .quickstart{margin:4px 0 2px}.quickstart .l{font-size:18px}
+.kverd{margin:0 0 10px;padding:6px 10px 8px;background:var(--paper2);border-left:4px solid var(--gold,#e3aa45)}.kverd .jrow{margin:2px 0;gap:4px;font-size:12px}.kverd .jf{padding:1px 4px;font-size:11px;animation:none;opacity:1;transform:none}.kverd .jres{font-size:18px;margin:2px 0 0;animation:none;opacity:1;transform:none}
+.kverd>small{display:block;font-weight:800;color:var(--muted)}
 .tres{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:8px 12px;border:3px solid #26223b;margin:2px 0 4px}.tres b{font-size:22px;font-weight:900;letter-spacing:.1em}.tres span{font-size:13px;font-weight:700;color:#26223b}.tres.win{background:#ffe9a8}.tres.win b{color:#c8352b}.tres.silver{background:#eef0f4}.tres.silver b{color:#4a5070}.tres.lose{background:#e3e0ec}.tres.lose b{color:#3f4a7a}.rstamp{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-8deg);font-size:44px;font-weight:900;line-height:1.2;padding:2px 18px;border:5px solid;background:rgba(255,255,255,.88);letter-spacing:.12em;white-space:nowrap;z-index:5;animation:rstampIn .35s ease-out;pointer-events:none}.rstamp.win{color:#c8352b;border-color:#c8352b}.rstamp.lose{color:#3f4a7a;border-color:#3f4a7a}@keyframes rstampIn{from{transform:translate(-50%,-50%) rotate(-8deg) scale(1.8);opacity:0}}
 .lines.prev{margin:0 0 4px;border:2px solid #26223b;border-left:6px solid var(--gold,#e3aa45);background:#fff8e4;color:var(--ink)}.prevtag{display:block;font-size:15px;font-weight:900;letter-spacing:.06em;color:#26223b;padding-bottom:4px;border-bottom:2px dashed rgba(38,34,59,.2)}.prevtag small{display:block;font-size:11px;font-weight:500;letter-spacing:0;color:#6a6280;margin-top:1px}.prevsep{border-top:2px dashed rgba(0,0,0,.18);margin:10px 0 12px}
 .q{margin:0;font-size:15px}
@@ -1104,7 +1106,7 @@ function moveset(){
 }
 
 
-const GAME_VERSION=34;
+const GAME_VERSION=35;
 const modernRules=()=>!!(S&&Number(S.setup.v)>=20);
 const AIM_NAMES={balanced:'探索自己的極真人生',champion:'挑戰競技冠軍',teacher:'成為能帶人的老師',dojo:'經營自己的道場',uchi:'走上內弟子之路',life:'讓修行陪伴日常'};
 function exactPartP(sc,need){return clamp((sc+8.5-need)/16,0,1);}
@@ -1435,6 +1437,8 @@ function planRules(){return !!S&&Number(S.setup.v)>=32;}
 function twOnceRules(){return !!S&&Number(S.setup.v)>=33;}
 // Rule 34: 組手 titles were too easy and Japanese 型 titles nearly impossible; opponents shift per meet.
 function balanceRules(){return !!S&&Number(S.setup.v)>=34;}
+// Rule 35: fewer meet screens. S.flags.restOK marks rounds with more to come, S.flags.restQ sends the rest of the event to auto.
+function shortRules(){return !!S&&Number(S.setup.v)>=35;}
 const BAL_KUMITE={tw:4,intl:9,jpw:18,jp:17,world:16},BAL_KATA={intl:-9,jpk:-10,jp:-9,world:-10};
 // Rule 29: passive skills learned through training or a mentor event.
 const PSV={
@@ -1468,10 +1472,15 @@ function* meetAllowed(T){if(!oneMeetRules())return true;
   for(const x of tw)opts.push({id:x.id,label:x.id==='twj'?(planRules()?'今年打全台少年組（一年 1 個大會）':'今年打全台少年組'):twPathRules()&&x.id==='tw'?(twOnceRules()?'今年打全台選手權（一年 1 個大會）':planRules()?'今年打全台選手權（一年 1～2 個大會）':'今年打全台選手權'):'今年只打'+x.short,sub:x.id==='twj'?half(x)+' · 15～17 歲不限帶別 · 先累積比賽經驗':twPathRules()&&x.id==='tw'?half(x)+(twOnceRules()?' · 拿下前兩名，取得明年全日本資格':planRules()?' · 拿下前兩名，同年冬天可以接著打全日本':' · 拿下前兩名，可以接著打同年全日本'):half(x)+' · 報名費 '+x.fee+' 萬起',big:true});
   opts.push({id:'none',label:'今年不比賽，專心稽古',sub:'把這一年留給練習和道場',big:true});
   const ri=jp.length?'jp':(tw.find(x=>x.id==='tw')||tw[0]).id;opts.forEach(o=>o.rec=o.id===ri);
-  const c=yield P('今年的比賽',planRules()?tipOnce('meet1','每年先決定一次比賽計畫：要參加哪個比賽、報哪個項目。到了比賽的季節會<b>自動報名、直接開打</b>，中間不會再問。')+'<b>第 1 步：今年參加哪個比賽？</b>（下一步選項目）':tipOnce('meet1',twPathRules()?'每年只選一個比賽目標。全台選手權前兩名可以接著打同年全日本；取得全日本資格後，日本巡迴（國際大會、全日本體重別或型、全台選手權、全日本或世界大賽）算一個目標，可以連著打。':'每年只選一個比賽目標。取得全日本資格後，日本巡迴（國際大會、全日本體重別或型、全日本或世界大賽）算一個目標，可以連著打。')+'今年想把力氣放在哪一個舞台？',opts);
+  {const last=shortRules()&&S.flags.meetDiv&&opts.find(o=>o.id===S.flags.meet&&o.id!=='none');const ds=last?[...new Set(left.filter(x=>planHas(last.id,x.id)).flatMap(x=>tDivs(x)))]:[];
+   if(ds.length>1){const rec=last.rec;last.rec=false;
+    opts.unshift({id:'same',label:'照上次的計畫：'+last.label.replace(/^今年/,'').replace(/（[^）]*）$/,'')+'・'+(S.flags.meetDiv==='both'?'型＋組手':DIVN[S.flags.meetDiv]),sub:'一次選好，不用再選項目',big:true,rec});}}
+  let c=yield P('今年的比賽',planRules()?tipOnce('meet1','每年先決定一次比賽計畫：要參加哪個比賽、報哪個項目。到了比賽的季節會<b>自動報名、直接開打</b>，中間不會再問。')+'<b>第 1 步：今年參加哪個比賽？</b>（下一步選項目）':tipOnce('meet1',twPathRules()?'每年只選一個比賽目標。全台選手權前兩名可以接著打同年全日本；取得全日本資格後，日本巡迴（國際大會、全日本體重別或型、全台選手權、全日本或世界大賽）算一個目標，可以連著打。':'每年只選一個比賽目標。取得全日本資格後，日本巡迴（國際大會、全日本體重別或型、全日本或世界大賽）算一個目標，可以連著打。')+'今年想把力氣放在哪一個舞台？',opts);
+  const same=c==='same';if(same)c=S.flags.meet;
   S.flags.meetY=S.year;S.flags.meet=c;if(c==='none')say('今年不出賽。你把報名費省下來，全部換成道場裡的汗水。');
   else if(planRules()){const evs=left.filter(x=>planHas(c,x.id)),ds=[...new Set(evs.flatMap(x=>tDivs(x)))];let dv=ds.length===1?ds[0]:'kumite';
-   if(ds.length>1){const T0=evs[0];const main=(kataPow()-T0.kbase)>(eff(T0,0)-T0.base-S.rank*1.3)?'kata':'kumite';const fee=evs.reduce((a,x)=>a+x.fee,0);
+   if(same)dv=S.flags.meetDiv;
+   else if(ds.length>1){const T0=evs[0];const main=(kataPow()-T0.kbase)>(eff(T0,0)-T0.base-S.rank*1.3)?'kata':'kumite';const fee=evs.reduce((a,x)=>a+x.fee,0);
     dv=yield P('今年出賽的項目',`<b>第 2 步：報哪個項目？</b><br>今年的${evs.length>1?evs.length+' 個大會都報同一個項目':'大會照這個報名'}，比賽季到了直接開打。`,[
      {id:'kumite',label:'只報組手',sub:'一對一對打',rec:main==='kumite'},{id:'kata',label:'只報型',sub:'演武給裁判打分',rec:main==='kata'},{id:'both',label:'型、組手都報',sub:`報名費約 1.6 倍（今年合計約 ${+(fee*1.6).toFixed(1)} 萬）· 先型後組手，體力消耗大`}]);}
    S.flags.meetDiv=dv;say(`今年的比賽計畫：<b>${opts.find(o=>o.id===c).label.replace(/^今年/,'').replace(/（[^）]*）$/,'')}</b>・${dv==='both'?'型＋組手':DIVN[dv]}。`);}}
@@ -1928,7 +1937,8 @@ function moveOpts(me,foe){
     const cn=[m.fav?'得意':'',m.rest||m.guard?'':em>1?'拔群':em<1?'不佳':''].filter(Boolean).join('・');
     return {id:k,cls,label:`${cn?`<em class="cnr${em>1&&!m.rest&&!m.guard?' good':em<1&&!m.rest&&!m.guard?' bad':' fav'}">${cn}</em>`:''}${m.fav?'<i class="favst" aria-label="得意技">★</i>':''}${m.n}${tag}`,sub:m.rest?`${ki} 回 3 氣＋少量體力`:m.guard?`${ki} 擋下攻擊再反擊`:`${ki} ${m.cat}・威${m.pw}${m.hits?'×2':''}・命${m.acc}`,disabled:m.ki>me.ki};});
   {const hk=HS_KEY[S.style];if(hk&&S.rank>=6&&!me.spUsed){const m=MOVES[hk];const g=Math.min(SG_MAX,me.sg||0),ok=g>=SG_MAX;o.unshift({id:hk,label:`🔥 ${m.n}`,sub:ok?`必殺條滿了！一場一次・威${m.pw}${m.hits?'×'+m.hits:''}`:`必殺條 ${'■'.repeat(g)}${'□'.repeat(SG_MAX-g)}（出手、被打都會累積）`,disabled:!ok,wide:1,cls:'hsbtn'});}}
-  o.push({id:'auto',label:'交給本能',sub:'自動打完這一場',wide:1});
+  if(shortRules()&&S.curT&&S.flags.restOK)o.push({id:'auto',label:'交給本能',sub:'自動打完這一場'},{id:'handover',label:'後面全部交給本能',sub:'直接看這次組手的名次'});
+  else o.push({id:'auto',label:'交給本能',sub:'自動打完這一場',wide:1});
   return o;
 }
 const WIDX={ll:0,light:1,middle:2,lh:3,heavy:4},WKEYS=['ll','light','middle','lh','heavy'];
@@ -1976,7 +1986,7 @@ function* battle(T,opp,rn,quick){
     if(auto)mk=aiPick(me,foe);
     else{const fm=MOVES[fNext];const fa0=!fm.rest&&!fm.guard;const fp=fa0&&!S.flags.firstEasy&&T.id!=='trial'?clamp(.08+(foe.type==='tech'?.12:0)+(opp.boss?.08:0)+(['jp','world','jpw','intl'].includes(T.id)?.05:0),0,.3):0;const feint=fp>0&&r()<fp;const tl=fm.rest?'他在調整呼吸，現在是機會！':fm.guard?'他擺好架式在等你，別硬衝！':(TELL[fm.cat]||'注意他的動作！');
       const meK=Math.min(me.kiMax,me.ki+1);const k0=me.ki;me.ki=meK;const fa=!fm.rest&&!fm.guard;mk=yield BP(me,foe,L,moveOpts(me,foe),ttl(),Object.assign(info(),{tell:{who:SEN,t:tl,atk:fa,fk:fp>=.15}}));me.ki=k0;if(feint){fNext='ibuki';foe.feint=1;}
-      if(typeof mk==='string'&&mk.endsWith('!')){mk=mk.slice(0,-1);tb=true;}if(mk==='auto'){auto=true;mk=aiPick(me,foe);}if(!MOVES[mk]||MOVES[mk].ki>meK||(MOVES[mk].sp&&(me.spUsed||(me.sg||0)<SG_MAX)))mk=aiPick(me,foe);if(mk==='uke'&&!fm.rest&&!fm.guard)me.read=1;}
+      if(typeof mk==='string'&&mk.endsWith('!')){mk=mk.slice(0,-1);tb=true;}if(mk==='handover'){S.flags.restQ=1;mk='auto';}if(mk==='auto'){auto=true;mk=aiPick(me,foe);}if(!MOVES[mk]||MOVES[mk].ki>meK||(MOVES[mk].sp&&(me.spUsed||(me.sg||0)<SG_MAX)))mk=aiPick(me,foe);if(mk==='uke'&&!fm.rest&&!fm.guard)me.read=1;}
     L=[];return mk;
   };
   while(!result){
@@ -2041,7 +2051,7 @@ function* battle(T,opp,rn,quick){
     if(!why.length)why.push(['kumite',(me.readOk||0)===0&&me.acted&&!auto?'差一點。下次聽我喊招，用「受け」看穿他一次，局面就不一樣。':'差距不大，再練一季組手就追得上。']);
     whyK={f:why[0][0],t:why[0][1]};
     if(!quick&&!auto)L.push(LN('sys sensei',`<b>${esc(SEN)}</b>：「${why.slice(0,2).map(w=>w[1]).join('<br>')}」`));}
-  if(!quick)yield BP(me,foe,L,[{id:'ok',label:result.win?'押忍！':'押忍……',wide:1}],`${T.short} 組手 ${rn} · ${result.win?'勝利':'落敗'}`,{phase:'結束',t:0,end:0});
+  if(!quick&&!S.flags.restQ){const more=shortRules()&&result.win&&S.curT&&S.flags.restOK;const e=yield BP(me,foe,L,more?[{id:'ok',label:'押忍！下一場',sub:'繼續自己打'},{id:'handover',label:'後面全部交給本能',sub:'直接看這次組手的名次'}]:[{id:'ok',label:result.win?'押忍！':'押忍……',wide:1}],`${T.short} 組手 ${rn} · ${result.win?'勝利':'落敗'}`,{phase:'結束',t:0,end:0});if(e==='handover')S.flags.restQ=1;}
   if(result.win)S.w++;else S.l++;
   if(MV_NOTE.length){MV_NOTE.forEach(t=>say(t));MV_NOTE=[];}
   if(psvRules()&&T.id!=='trial'){if(result.win&&foe.waza>=1)S.flags.cbN=(S.flags.cbN||0)+1;if((S.flags.mkN||0)>=8)learnP('eye');if((S.flags.cbN||0)>=2)learnP('fudo');}
@@ -2111,16 +2121,17 @@ function kataPow(){const ch=kataChoices();return Math.max(...ch.map(kataScore));
 function mistakeP(k){return clamp((.03+(k.d*11-km(k.n))/150)*(hasT('clumsy')?1.4:1),.02,.6);}
 const toPts=x=>clamp(5+x/22,5,9.95);
 let JLAST=[];function judge(x){const a=[0,1,2,3,4].map(()=>Math.min(10,toPts(x)+(r()-.5)*.4));JLAST=a.slice();a.sort((p,q)=>p-q);return (a[1]+a[2]+a[3])/3;}
-function* kataRound(T,i,R,quick){
+function* kataRound(T,i,R,quick,verdict){
   const id=oppIdent(T);const ch=kataChoices();
   const oppK=KATA_LIST[clamp(Math.floor((T.kbase-10)/9)+ri(0,1),0,8)];
   const exp=k=>kataScore(k)-mistakeP(k)*11;
   let k;
   if(quick)k=ch.reduce((a,b)=>exp(b)>exp(a)?b:a,ch[0]);
   else{
-    const c=yield P(`${T.short}・型 ${roundName(R,i)}`,`型比賽只看評分：五位審判各打 5.00～10.00 分，去掉最高和最低取平均。選好型之後要<b>連續抓準每一拍</b>：修煉度越高黃區越寬，型越難拍數越多、黃區越窄；全部連續命中＝完美演武。對手 <b>${esc(id.name)}</b>（${esc(id.sub)}）將演武「${oppK.n}」。`,
-      ch.map(x=>({id:x.n,rec:x===ch.reduce((a,b)=>exp(b)>exp(a)?b:a,ch[0]),label:`「${x.n}」 修煉度 ${Math.round(km(x.n))}%`,sub:`難度 ${'★'.repeat(x.d)} · 預估 ${toPts(kataScore(x)).toFixed(1)} 分 · 失誤機率約 ${Math.round(mistakeP(x)*100)}%`})));
-    const kp=kataParse(c);var kt=kp.kt,rh=kp.rh;k=ch.find(x=>x.n===kp.n)||ch[0];
+    const c=yield P(`${T.short}・型 ${roundName(R,i)}`,`${verdict?`<div class="kverd"><small>上一輪的判定</small>${verdict}</div>`:''}${verdict?'<div>':''}${shortRules()&&i>1?'':'型比賽只看評分：五位審判各打 5.00～10.00 分，去掉最高和最低取平均。選好型之後要<b>連續抓準每一拍</b>：修煉度越高黃區越寬，型越難拍數越多、黃區越窄；全部連續命中＝完美演武。'}對手 <b>${esc(id.name)}</b>（${esc(id.sub)}）將演武「${oppK.n}」。${verdict?'</div>':''}`,
+      [...ch.map(x=>({id:x.n,rec:x===ch.reduce((a,b)=>exp(b)>exp(a)?b:a,ch[0]),label:`「${x.n}」 修煉度 ${Math.round(km(x.n))}%`,sub:`難度 ${'★'.repeat(x.d)} · 預估 ${toPts(kataScore(x)).toFixed(1)} 分 · 失誤機率約 ${Math.round(mistakeP(x)*100)}%`})),...(shortRules()&&i<R?[{id:'handover',label:'後面全部交給本能',sub:'自動演武，直接看這次型的名次',wide:1}]:[])]);
+    if(c==='handover'){S.flags.restQ=1;quick=true;k=ch.reduce((a,b)=>exp(b)>exp(a)?b:a,ch[0]);}
+    else{const kp=kataParse(c);var kt=kp.kt,rh=kp.rh;k=ch.find(x=>x.n===kp.n)||ch[0];}
   }
   if(typeof rh==='undefined')var rh=null;
   let rb=0,mf=1;if(rh&&rh.n){const q=rh.h/rh.n;rb=(q-.6)*9+(rh.st>=rh.n?2.5:rh.st>=3?1:0);mf=rh.st>=rh.n?.4:1.4-q*.8;}
@@ -2129,19 +2140,22 @@ function* kataRound(T,i,R,quick){
   const op=T.kbase+i*3+oppK.d*1.5+(r()-.5)*10+(balanceRules()?BAL_KATA[T.id]||0:0);
   const a=judge(me),JA=JLAST.slice(),b=judge(op),JB=JLAST.slice();const win=a===b?r()<.5:a>b;
   if(!quick){const row=(arr,cls)=>arr.map((v,j)=>`<span class="jf ${cls}" style="animation-delay:${j*.35}s">${v.toFixed(1)}</span>`).join('');
-    yield P(`${T.short}・型 ${roundName(R,i)}・判定`,`${rh?`<span class="tg ${rh.st>=rh.n?'crit':''}">${rh.st>=rh.n?'完美演武・':''}節奏 ${rh.h}/${rh.n}・最長連續 ${rh.st}</span>`:typeof kt!=='undefined'&&kt?'<span class="tg crit">節奏完美</span>':''}${miss?'<span class="tg dn">失誤</span>演武中腳步一晃，評審皺了一下眉。':''}<div class="jrow"><b>你「${k.n}」</b>${row(JA,'me')}<em>${a.toFixed(2)}</em></div><div class="jrow"><b>${esc(id.name)}「${oppK.n}」</b>${row(JB,'op')}<em>${b.toFixed(2)}</em></div><div class="jres ${win?'w':'l'}">${win?'勝':'敗'}</div>`,[{id:'ok',label:win?'押忍！':'押忍……'}]);}
+    const vd=`${rh?`<span class="tg ${rh.st>=rh.n?'crit':''}">${rh.st>=rh.n?'完美演武・':''}節奏 ${rh.h}/${rh.n}・最長連續 ${rh.st}</span>`:typeof kt!=='undefined'&&kt?'<span class="tg crit">節奏完美</span>':''}${miss?'<span class="tg dn">失誤</span>演武中腳步一晃，評審皺了一下眉。':''}<div class="jrow"><b>你「${k.n}」</b>${row(JA,'me')}<em>${a.toFixed(2)}</em></div><div class="jrow"><b>${esc(id.name)}「${oppK.n}」</b>${row(JB,'op')}<em>${b.toFixed(2)}</em></div><div class="jres ${win?'w':'l'}">${win?'勝':'敗'}</div>`;
+    if(shortRules()&&win&&i<R)verdict=vd;else{verdict='';yield P(`${T.short}・型 ${roundName(R,i)}・判定`,vd,[{id:'ok',label:win?'押忍！':'押忍……'}]);}}
+  else verdict='';
   if(win)S.kw++;else S.kl++;
   S.hp=Math.max(5,S.hp-2);kmGain(k.n,1.5);
-  return {win,id,k,miss,a,b};
+  return {win,id,k,miss,a,b,verdict};
 }
 function* runDivision(T,div,quick){
   const R=div==='kata'?T.kr:T.rounds;
   S.curT=T;
   say(`<span class="tname">${T.name}・${DIVN[div]}</span>`);
-  let place=null;
+  let place=null,verdict='';if(shortRules())S.flags.restQ=0;
   for(let i=1;i<=R;i++){
+    if(shortRules()){S.flags.restOK=i<R?1:0;if(S.flags.restQ)quick=true;}
     if(div==='kata'){
-      const res=yield* kataRound(T,i,R,quick);
+      const res=yield* kataRound(T,i,R,quick,verdict);verdict=res.verdict||'';
       say(`<div class="bout ${res.win?'w':'l'}"><span class="rd">${roundName(R,i)}</span><span class="op">${esc(res.id.name)}・演「${res.k.n}」${res.miss?'<em>失誤</em>':''}</span><span class="res">${res.a.toFixed(2)} : ${res.b.toFixed(2)}</span></div>`);
       if(!res.win){place={lvl:R-i+1,name:placeName(R,i)};break;}
     }else{
@@ -2155,6 +2169,7 @@ function* runDivision(T,div,quick){
       if(i<R&&S.hp<18){say('<span class="bad">傷勢太重，下一場棄權。</span>');S.l++;place={lvl:R-i,name:placeName(R,i+1)};break;}
     }
   }
+  if(shortRules())S.flags.restOK=S.flags.restQ=0;
   if(!place)place={lvl:0,name:'優勝'};
   if(place.lvl>0&&div==='kumite'&&['tw','jp','jpw','intl','world'].includes(T.id)){const c=yield P(`${T.short}・${place.name}`,`回到選手休息室，你盯著自己的手套看了很久。<br>${place.lvl<=2?'只差一點點——這比輸很多還難受。':'差距很明顯。你知道自己還不夠。'}<br>接下來要怎麼做？`,[{id:'train',label:'回去練到吐',sub:'下一場比賽「雪恥之戰」：攻擊力小幅提升'},{id:'ask',label:'去找打敗你的人請教',sub:'技術↑ 鬥志↑'},{id:'rest',label:'一個人靜一靜',sub:'體況回復 · 心情恢復'}]);const s1=snap();if(c==='train'){S.flags.kuyashii=1;grow('spi',1);}if(c==='ask'){grow('tec',2);grow('spi',1);S.flags.askFoe={y:S.year,t:T.short};}if(c==='rest'){bump('hp',10);S.mood='normal';}say(`${({train:'你回到道場，一直練到燈熄。',ask:'你走到對手面前鞠躬請教。他愣了一下，然後認真地示範給你看。',rest:'你一個人走到海邊，坐到天黑。'})[c]} ${diff(s1)}`);}
   const s0=snap();
@@ -4433,7 +4448,7 @@ function baseGrowthValidate(setup,choices){
     !Array.isArray(choices)||choices.length>SAVE_MAX_CHOICES||choices.some(c=>typeof c!=='string'||!c.length||c.length>256))
     throw new Error('存檔內容不完整或不支援');
   if(Number(setup.v)>=20){
-    if(![20,21,22,23,24,25,26,27,28,29,30,31,32,33,34].includes(setup.v)||setup.test||setup.t35)throw new Error('新版存檔含有不支援的測試設定');
+    if(![20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].includes(setup.v)||setup.test||setup.t35)throw new Error('新版存檔含有不支援的測試設定');
     if(setup.aim&&!Object.hasOwn(AIM_NAMES,setup.aim))throw new Error('志向設定不正確');
     if(setup.daily){const fixed=challengeSetup(setup.daily,setup.name,setup.v);for(const k of Object.keys(fixed))if(setup[k]!==fixed[k])throw new Error('每日挑戰設定已變更');
       if(Object.keys(setup).some(k=>!Object.hasOwn(fixed,k)))throw new Error('每日挑戰包含額外設定');}
@@ -4790,17 +4805,19 @@ function battleTut(){let done=0;try{done=+localStorage.getItem('kl-tut')||0;}cat
   const close=()=>{try{localStorage.setItem('kl-tut','1');}catch(e){}d.remove();};
   setTimeout(()=>{if(!document.querySelector('#card.battle .atbx'))return;show();document.body.appendChild(d);const iv=setInterval(()=>{if(!document.body.contains(d)){clearInterval(iv);return;}if(!document.querySelector('#card.battle')){clearInterval(iv);d.remove();}},500);},1700);}
 function renderBattle(p){
+  const mid=p.opts.length>1&&!(p.info&&p.info.phase==='結束');
   // A meet's first screen is its 比賽日 card; the bout (and any 看破) only starts after 上場.
   {const m=p.info&&p.info.meet;if(m&&m.n&&!REPLAY&&MEET_SEEN!==m.y+'|'+m.id){const card=$('#card');const T=TOURN.find(t=>t.id===m.id);card.className='px card meetday';
-    card.innerHTML=`<div class="eyebrow">${p.eyebrow||''}</div><div class="mdhead"><small>🏆 比賽日・${m.y} 年</small><h2>${esc(m.n)}</h2><p>組手・${esc(m.rn||'')}${T&&T.rounds?`（一路打到決賽共 ${T.rounds} 場）`:''}</p>${T&&T.desc?`<p class="mddesc">${esc(T.desc.replace(/<[^>]+>/g,''))}</p>`:''}<p class="mdfoe">第一個對手：<b>${esc(p.foe.name)}</b>　${esc(p.foe.sub||'')}・${TYPEN[p.foe.type]||''}</p></div><button type="button" class="opt wide primary" id="btnMeetGo"><span class="l">押忍，上場！</span><span class="s">按下後比賽開始</span></button>`;
+    card.innerHTML=`<div class="eyebrow">${p.eyebrow||''}</div><div class="mdhead"><small>🏆 比賽日・${m.y} 年</small><h2>${esc(m.n)}</h2><p>組手・${esc(m.rn||'')}${T&&T.rounds?`（一路打到決賽共 ${T.rounds} 場）`:''}</p>${T&&T.desc?`<p class="mddesc">${esc(T.desc.replace(/<[^>]+>/g,''))}</p>`:''}<p class="mdfoe">第一個對手：<b>${esc(p.foe.name)}</b>　${esc(p.foe.sub||'')}・${TYPEN[p.foe.type]||''}</p></div><button type="button" class="opt wide primary" id="btnMeetGo"><span class="l">押忍，上場！</span><span class="s">按下後比賽開始</span></button>${p.opts.some(o=>o.id==='handover')?'<button type="button" class="opt wide" id="btnMeetRest"><span class="l">整場交給本能</span><span class="s">自動打完，直接看名次・奪冠機會比自己打低</span></button>':''}`;
+    {const br=$('#btnMeetRest');if(br)br.onclick=()=>{MEET_SEEN=m.y+'|'+m.id;choose('handover');};}
     $('#btnMeetGo').onclick=()=>{MEET_SEEN=m.y+'|'+m.id;render();window.scrollTo({top:0});};return;}}
   {const i=p.info||{};TBW=i.tz||.2;TBS=i.ts||1;}
   const m=p.me,f=p.foe;const nb=!BLAST||BLAST.n!==f.name||m.hp>BLAST.m||f.hp>BLAST.f;const dm=nb?0:BLAST.m-m.hp,df=nb?0:BLAST.f-f.hp;BLAST={n:f.name,m:m.hp,f:f.hp};
   const big=p.lines.join('').match(/合技一本|一本！|有效！/);
   const card=$('#card');
-  const TBOX=`<div class="tbox"><div class="ph"><span>${esc(p.title)}</span>${pipsHTML(p.info)}</div>${(dm||df)&&!(p.opts.length>1)?`<div class="bsum">你被打掉 <b class="${dm?'dn':''}">${dm}</b>　／　你打掉對手 <b class="${df?'up':''}">${df}</b></div>`:''}${p.opts.length>1?(p.lines.length?`<details class="bdet blog"><summary>📜 這一回合的紀錄（${p.lines.length} 則）</summary>${p.lines.join('')}</details>`:''):p.lines.filter(l=>/ln sys/.test(l)).join('')+(p.lines.some(l=>!/ln sys/.test(l))?`<details class="bdet"><summary>詳細</summary>${p.lines.filter(l=>!/ln sys/.test(l)).join('')}</details>`:'')}</div>`;
+  const TBOX=`<div class="tbox"><div class="ph"><span>${esc(p.title)}</span>${pipsHTML(p.info)}</div>${(dm||df)&&!(mid)?`<div class="bsum">你被打掉 <b class="${dm?'dn':''}">${dm}</b>　／　你打掉對手 <b class="${df?'up':''}">${df}</b></div>`:''}${mid?(p.lines.length?`<details class="bdet blog"><summary>📜 這一回合的紀錄（${p.lines.length} 則）</summary>${p.lines.join('')}</details>`:''):p.lines.filter(l=>/ln sys/.test(l)).join('')+(p.lines.some(l=>!/ln sys/.test(l))?`<details class="bdet"><summary>詳細</summary>${p.lines.filter(l=>!/ln sys/.test(l)).join('')}</details>`:'')}</div>`;
   card.className='battle';
-  card.innerHTML=`${p.info&&p.info.meet&&p.info.meet.n?`<div class="nowbar">🏆 <b>${esc(p.info.meet.n)}</b><span>組手・${esc(p.info.meet.rn||'')}${p.info.phase?'・'+esc(p.info.phase):''}</span></div>`:''}${p.opts.length>1?atbTrack(p.info):''}
+  card.innerHTML=`${p.info&&p.info.meet&&p.info.meet.n?`<div class="nowbar">🏆 <b>${esc(p.info.meet.n)}</b><span>組手・${esc(p.info.meet.rn||'')}${p.info.phase?'・'+esc(p.info.phase):''}</span></div>`:''}${mid?atbTrack(p.info):''}
   <div class="scene">
     <div class="win w1"></div>
     <div class="banner"><b>押</b><b>忍</b></div>${p.info&&p.info.phase==='結束'?`<div class="rstamp ${/勝利$/.test(p.title)?'win':'lose'}">${/勝利$/.test(p.title)?'勝利！':'敗北'}</div>`:''}
@@ -4820,11 +4837,11 @@ function renderBattle(p){
       <div class="row">KI<div class="ki">${Array.from({length:m.kiMax},(_,i)=>`<i class="${i<m.ki?'on':''}"></i>`).join('')}</div></div>
     </div>
   </div>
-  ${p.opts.length>1?((dm||df)?`<div class="bsum top">你被打掉 <b class="${dm?'dn':''}">${dm}</b>　／　你打掉對手 <b class="${df?'up':''}">${df}</b></div>`:'')+(p.info&&p.info.mikiri?`<div class="mikiri"><b>👁 看破！</b><span>他要出「${esc(p.info.mikiri.n)}」（${esc(p.info.mikiri.cat)}）——擋下，還是迴避？</span></div>`:tellHTML(p.info)+timingBar())+`<div class="moves">${optsHTML(p.opts)}</div><div class="mvlegend"><span class="lg good">綠框</span>打他拔群 ×1.5　<span class="lg bad">灰框</span>效果不佳 ×0.7　<i class="favst">★</i>得意技</div>`+TBOX:TBOX+`<div class="moves">${optsHTML(p.opts)}</div>`}
+  ${mid?((dm||df)?`<div class="bsum top">你被打掉 <b class="${dm?'dn':''}">${dm}</b>　／　你打掉對手 <b class="${df?'up':''}">${df}</b></div>`:'')+(p.info&&p.info.mikiri?`<div class="mikiri"><b>👁 看破！</b><span>他要出「${esc(p.info.mikiri.n)}」（${esc(p.info.mikiri.cat)}）——擋下，還是迴避？</span></div>`:tellHTML(p.info)+timingBar())+`<div class="moves">${optsHTML(p.opts)}</div><div class="mvlegend"><span class="lg good">綠框</span>打他拔群 ×1.5　<span class="lg bad">灰框</span>效果不佳 ×0.7　<i class="favst">★</i>得意技</div>`+TBOX:TBOX+`<div class="moves">${optsHTML(p.opts)}</div>`}
   <details class="bhelp"><summary>怎麼打？</summary>★ 有效：一招打掉三成體力，兩顆就是一本<br>藍色方塊是氣，大招要用氣，每次出手回 1 格<br>「行動條」：赤是你、白是對手，誰先跑到右邊誰先出手；速度越快跑越快，快很多時能連續出手（他 ×2）；雙方同時到就會相打ち。下段傷腳、壓到場邊都會讓對手變慢<br>黃色區：體況好、技術贏對手會變寬；對手比你快，游標會變快</details>`;
   if(!drawPx($('#sprFoe'),foeKey(f)))drawSprite($('#sprFoe'),'front',SPR_BELT[f.belt]||'#2c2840',f.hair);
   if(!drawPx($('#sprMe'),(FEM()?'fback_':'back_')+HERO_KEYS[Math.min(6,m.belt|0)]))drawSprite($('#sprMe'),'back',SPR_BELT[m.belt],m.hair);
-  if(p.opts.length>1)battleToasts(p);if(p.info&&p.info.first){vsSplash(p);battleTut();}else if(p.info&&p.info.tl&&p.info.tl.length){atbLock(1);playTL(p);}else playPoses(p);if(p.info&&p.info.mikiri)setTimeout(mikiriPop,150);
+  if(mid)battleToasts(p);if(p.info&&p.info.first){vsSplash(p);battleTut();}else if(p.info&&p.info.tl&&p.info.tl.length){atbLock(1);playTL(p);}else playPoses(p);if(p.info&&p.info.mikiri)setTimeout(mikiriPop,150);
   card.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;const id=b.dataset.id;const mv=MOVES[id];choose(mv&&!mv.rest&&!mv.guard&&tbHit()?id+'!':id);}));
   {const sc=card.querySelector('.scene');const fx=(sel,v)=>{if(!v)return;const e=document.createElement('div');e.className='dfloat '+sel;e.textContent='−'+v;e.style.animationDuration=(0.9/bSpd())+'s';sc.appendChild(e);};fx('foe',df);fx('me',dm);
    if(dm+df>0){sc.classList.add('shake');sc.style.animationDuration=(0.35/bSpd())+'s';}
